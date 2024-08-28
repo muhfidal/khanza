@@ -5072,19 +5072,32 @@ public final class DlgRawatJalan extends javax.swing.JDialog {
                                 //MDF TASKID
                                String kd_pj =Sequel.cariIsi("select kd_pj from reg_periksa  where no_rawat='"+TNoRw.getText()+"'");
                               boolean ValidasiCheck=false;
-                                System.out.println(kd_pj);
+                               // System.out.println(kd_pj);
+
+                              String validasiTime =Sequel.cariIsi("select validasi  from referensi_mobilejkn_bpjs  where no_rawat='"+TNoRw.getText()+"'");
 
                                if(kd_pj.equals("BPJ")){
                                    ValidasiCheck=true;
+                               }else{
+                                    LocalDateTime currentDateTime = LocalDateTime.now();
+        
+                                    // Format the date and time
+                                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+                                    validasiTime = currentDateTime.format(formatter);
                                }
-                             String validasiTime =Sequel.cariIsi("select validasi  from referensi_mobilejkn_bpjs  where no_rawat='"+TNoRw.getText()+"'");
-                              boolean isAfterCurrentTime=false;
+                             
+                               boolean isAfterCurrentTime=false;
                                 SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                                            if (validasiTime == null || validasiTime.trim().isEmpty()) {
+                                           if (validasiTime == null || validasiTime.trim().isEmpty()) {
                                                 isAfterCurrentTime=true;
 
                                            } else {
                                                    try {
+                                                       
+                                                        // Remove fractional seconds if present
+                                                        if (validasiTime.contains(".")) {
+                                                            validasiTime = validasiTime.substring(0, validasiTime.indexOf('.'));
+                                                        }
                                                        // Parse the validasi_time string into a Date object
                                                        Date validasiDate = dateFormat.parse(validasiTime);
 
@@ -5110,19 +5123,17 @@ public final class DlgRawatJalan extends javax.swing.JDialog {
                                     else if(akses.getkode().equals(KdPeg.getText())){
 
                                     //mdf jam_rawat dan mutasi 
-                                    String waktuPertamaString =Sequel.cariIsi("select concat(tgl_registrasi,' ',jam_reg)    from reg_periksa  where no_rawat='"+TNoRw.getText()+"'");
                                     String waktuKeduaString = Valid.SetTgl(DTPTgl.getSelectedItem()+"")+ " "+cmbJam.getSelectedItem()+":"+cmbMnt.getSelectedItem()+":"+cmbDtk.getSelectedItem();
                                      int angkaRandom=0;
                                      Random random = new Random();
                                      
-                                      String waktuKirim =Valid.SetTgl(DTPTgl.getSelectedItem()+"")+" "+ generateWaktuDiantara(waktuPertamaString, waktuKeduaString,0);
                                                
                                                    angkaRandom= random.nextInt(40 - 30 + 1) + 30;
-                                                String waktuTerima =Valid.SetTgl(DTPTgl.getSelectedItem()+"")+" "+ generateWaktuDiantara(waktuKirim, waktuKeduaString,angkaRandom);
-                                                
-                                           Sequel.queryu("delete from mutasi_berkas where no_rawat='"+TNoRw.getText()+"'");
+                                                String waktuTerima =Valid.SetTgl(DTPTgl.getSelectedItem()+"")+" "+ generateWaktuDiantara(validasiTime.trim(), waktuKeduaString,angkaRandom);
+                                          
+                                                Sequel.queryu("delete from mutasi_berkas where no_rawat='"+TNoRw.getText()+"'");
 
-                                            Sequel.menyimpan("mutasi_berkas","'"+TNoRw.getText()+"','Sudah Diterima','"+waktuKirim+"','"+waktuTerima+"',"+"'0000-00-00 00:00:00','0000-00-00 00:00:00','0000-00-00 00:00:00'");
+                                            Sequel.menyimpan("mutasi_berkas","'"+TNoRw.getText()+"','Sudah Diterima','"+validasiTime.trim()+"','"+waktuTerima+"',"+"'0000-00-00 00:00:00','0000-00-00 00:00:00','0000-00-00 00:00:00'");
                                             
                                      angkaRandom= random.nextInt(80 - 50 + 1) + 50;
                                       LocalDateTime currentTime = LocalDateTime.now();
@@ -5982,10 +5993,10 @@ public final class DlgRawatJalan extends javax.swing.JDialog {
         try {
                 if(!NamaDokter.equals("")){
 
-            i=JOptionPane.showConfirmDialog(null, "Mau skalian update status pasien sudah diperiksa ????","Konfirmasi",JOptionPane.YES_NO_OPTION);
-            if(i==JOptionPane.YES_OPTION){
-                Sequel.mengedit("reg_periksa","no_rawat=?","stts=?",2,new String[]{"Sudah",TNoRw.getText()});
-            }
+//                        i=JOptionPane.showConfirmDialog(null, "Mau skalian update status pasien sudah diperiksa ????","Konfirmasi",JOptionPane.YES_NO_OPTION);
+//                        if(i==JOptionPane.YES_OPTION){
+                            Sequel.mengedit("reg_periksa","no_rawat=?","stts=?",2,new String[]{"Sudah",TNoRw.getText()});
+//                        }
                 }
         } catch (Exception e) {
         }
@@ -9271,14 +9282,16 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         String strTglKontrol = Sequel.cariIsi("select tgl_kontrol from mdf_detail_reg_periksa  where no_rawat=?",norwt);
 
         String mdf_Kdperusahaan = Sequel.cariIsi("select perusahaan_pasien from pasien join reg_periksa on reg_periksa.no_rkm_medis=pasien.no_rkm_medis where  no_rawat=?",norwt);
-       String mdf_no_rkm_medis=Sequel.cariIsi("select pasien.no_rkm_medis from pasien join reg_periksa on reg_periksa.no_rkm_medis=pasien.no_rkm_medis where  no_rawat=?",norwt);
+        String nm_perusahaan = Sequel.cariIsi("select nama_perusahaan from perusahaan_pasien  where  kode_perusahaan=?",mdf_Kdperusahaan);
+
+        String mdf_no_rkm_medis=Sequel.cariIsi("select pasien.no_rkm_medis from pasien join reg_periksa on reg_periksa.no_rkm_medis=pasien.no_rkm_medis where  no_rawat=?",norwt);
 
         String mdf_alergi = Sequel.cariIsi("select alergi from pemeriksaan_ralan join reg_periksa on pemeriksaan_ralan.no_rawat=reg_periksa.no_rawat  where alergi!='' and reg_periksa.no_rkm_medis=?",mdf_no_rkm_medis);
          String strHPHT =Sequel.cariIsi("select hpht from mdf_soap join reg_periksa on reg_periksa.no_rawat=mdf_soap.no_rawat where reg_periksa.no_rkm_medis='"+mdf_no_rkm_medis+"' order by mdf_soap.no_rawat desc limit 1");
 
         
-        if(mdf_Kdperusahaan.equals("01")){
-                JOptionPane.showMessageDialog(rootPane, "PASIEN: "+"KARYAWAN BPJS", "Peringatan", JOptionPane.WARNING_MESSAGE);
+        if(nm_perusahaan.contains("*")){
+                JOptionPane.showMessageDialog(rootPane, "PASIEN: "+ nm_perusahaan , "Peringatan", JOptionPane.WARNING_MESSAGE);
         }
         
         if(!mdf_alergi.equals("")){

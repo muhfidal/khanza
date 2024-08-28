@@ -44,23 +44,25 @@ public class WarnaTableKasirRalan extends DefaultTableCellRenderer {
             component.setBackground(new Color(255,255,255));
             component.setForeground(new Color(50,50,50));
         } 
-        if(table.getValueAt(row,10).toString().equals("Sudah")){
-            component.setBackground(new Color(200,0,0));
-            component.setForeground(new Color(255,230,230));
-        }else if(table.getValueAt(row,10).toString().equals("Batal")){
-            component.setBackground(new Color(255,243,109));
-            component.setForeground(new Color(120,110,50));
-        }else if(table.getValueAt(row,10).toString().equals("Dirujuk")||table.getValueAt(row,10).toString().equals("Meninggal")||table.getValueAt(row,10).toString().equals("Pulang Paksa")){
-            component.setBackground(new Color(152,152,156));
-            component.setForeground(new Color(245,245,255));
-        }else if(table.getValueAt(row,10).toString().equals("Dirawat")){
-            component.setBackground(new Color(119,221,119));
-            component.setForeground(new Color(245,255,245));
-        }
-        if(table.getValueAt(row,15).toString().equals("Sudah Bayar")){
-            component.setBackground(new Color(50,50,50));
-            component.setForeground(new Color(255,255,255));
-        }
+ 
+
+//        if(table.getValueAt(row,10).toString().equals("Sudah")){
+//            component.setBackground(new Color(200,0,0));
+//            component.setForeground(new Color(255,230,230));
+//        }else if(table.getValueAt(row,10).toString().equals("Batal")){
+//            component.setBackground(new Color(255,243,109));
+//            component.setForeground(new Color(120,110,50));
+//        }else if(table.getValueAt(row,10).toString().equals("Dirujuk")||table.getValueAt(row,10).toString().equals("Meninggal")||table.getValueAt(row,10).toString().equals("Pulang Paksa")){
+//            component.setBackground(new Color(152,152,156));
+//            component.setForeground(new Color(245,245,255));
+//        }else if(table.getValueAt(row,10).toString().equals("Dirawat")){
+//            component.setBackground(new Color(119,221,119));
+//            component.setForeground(new Color(245,255,245));
+//        }
+//        if(table.getValueAt(row,15).toString().equals("Sudah Bayar")){
+//            component.setBackground(new Color(50,50,50));
+//            component.setForeground(new Color(255,255,255));
+//        }
         
                    //mdf cek task id bpjs obat
         
@@ -151,6 +153,13 @@ public class WarnaTableKasirRalan extends DefaultTableCellRenderer {
 //
 //        }
 //        
+
+// Override the colors if the cell is selected
+        if (isSelected) {
+            component.setBackground(new Color(255,255,255));
+            component.setForeground(new Color(255,0,0)); // Custom color for selected foreground
+            
+        }
  
 
         return component;
