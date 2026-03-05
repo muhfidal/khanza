@@ -587,11 +587,8 @@
                             </Constraint>
                           </Constraints>
                         </Component>
-                        <Component class="widget.TextBox" name="RuangSelanjutnya">
+                        <Component class="widget.ComboBox" name="RuangSelanjutnya">
                           <Properties>
-                            <Property name="highlighter" type="javax.swing.text.Highlighter" editor="org.netbeans.modules.form.ComponentChooserEditor">
-                              <ComponentRef name="null"/>
-                            </Property>
                             <Property name="name" type="java.lang.String" value="RuangSelanjutnya" noResource="true"/>
                           </Properties>
                           <Events>

@@ -1093,6 +1093,52 @@ public final class validasi {
             System.out.println("Notif Browser : "+e);
         } 
     }
+    //mdf surat kontrol
+public void panggilUrlChrome(String noRawat) {
+    String os = System.getProperty("os.name").toLowerCase();
+    Runtime rt = Runtime.getRuntime();
+    try {
+        String url = "http://"+koneksiDB.HOSTCUSTOMWEB()+"suratkontrol.php?no_rawat=" + noRawat;
+
+        if (os.contains("win")) {
+            // Untuk Windows
+            rt.exec(new String[] { "cmd", "/c", "start chrome --kiosk " + url });
+        } else if (os.contains("mac")) {
+            // Untuk macOS
+            rt.exec(new String[] { "open", "-a", "Google Chrome", "--args", "--kiosk", url });
+        } else if (os.contains("nix") || os.contains("nux")) {
+            // Untuk Linux
+            rt.exec(new String[] { "google-chrome", "--kiosk", url });
+        }
+    } catch (Exception e) {
+        System.out.println("Notif Browser : " + e);
+    }
+}
+
+public void panggilUrlMozila(String noRawat) {
+    String os = System.getProperty("os.name").toLowerCase();
+    Runtime rt = Runtime.getRuntime();
+    try {
+        String url = "http://"+koneksiDB.HOSTCUSTOMWEB()+"suratkontrol.php?no_rawat=" + noRawat;
+
+        if (os.contains("win")) {
+            // Hanya untuk Windows - membuka Firefox dalam mode Kiosk
+            rt.exec(new String[] { "cmd", "/c", "start firefox -kiosk " + url });
+        } else if (os.contains("mac")) {
+            // Hanya untuk macOS - membuka Firefox dalam mode Kiosk
+            rt.exec(new String[] { "open", "-a", "Firefox", "--args", "-kiosk", url });
+        } else if (os.contains("nix") || os.contains("nux")) {
+            // Hanya untuk Linux - membuka Firefox dalam mode Kiosk
+            rt.exec(new String[] { "firefox", "-kiosk", url });
+        }
+    } catch (Exception e) {
+        System.out.println("Notif Browser : " + e);
+    }
+}
+
+
+
+
     
     public void panggilUrl2(String url){
         String os = System.getProperty("os.name").toLowerCase();

@@ -9689,19 +9689,23 @@ private void MnDataPemberianObatActionPerformed(java.awt.event.ActionEvent evt) 
             JOptionPane.showMessageDialog(null,"Maaf, Silahkan anda pilih dulu dengan menklik data pada table...!!!");
             tbKasirRalan.requestFocus();
         }else{
-            if(tbKasirRalan.getSelectedRow()!= -1){
-                if(Sequel.cariInteger("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.no_rawat=?",TNoRw.getText())>0){
-                    JOptionPane.showMessageDialog(null,"Maaf, Pasien sudah masuk Kamar Inap. Gunakan billing Ranap..!!!");
-                }else {
-                    SuratKontrol form=new SuratKontrol(null,false);
-                    form.isCek();
-                    form.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                    form.setLocationRelativeTo(internalFrame1);      
-                    form.emptTeks();      
-                    form.setNoRm(TNoRMCari.getText(),TPasienCari.getText()); 
-                    form.setVisible(true);
-                }   
-            }             
+
+            //mdf surat kontrol
+                      Valid.panggilUrlMozila(TNoRw.getText());
+
+//            if(tbKasirRalan.getSelectedRow()!= -1){
+//                if(Sequel.cariInteger("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.no_rawat=?",TNoRw.getText())>0){
+//                    JOptionPane.showMessageDialog(null,"Maaf, Pasien sudah masuk Kamar Inap. Gunakan billing Ranap..!!!");
+//                }else {
+//                    SuratKontrol form=new SuratKontrol(null,false);
+//                    form.isCek();
+//                    form.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+//                    form.setLocationRelativeTo(internalFrame1);      
+//                    form.emptTeks();      
+//                    form.setNoRm(TNoRMCari.getText(),TPasienCari.getText()); 
+//                    form.setVisible(true);
+//                }   
+//            }             
         }
     }//GEN-LAST:event_MnSuratKontrolActionPerformed
 

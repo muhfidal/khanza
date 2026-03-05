@@ -3401,6 +3401,21 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         tampilPemeriksaan();
         tampilPemeriksaan2();
         tampil();
+        //MDF Auto-fill data SOAP jika TNoRM sudah ada isinya
+        if(!TNoRM.getText().trim().equals("")) {
+            ambilDataSOAP();
+        }
+        
+        //MDF Tambahkan FocusListener untuk TNoRM agar auto-fill saat field kehilangan focus
+        TNoRM.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                //MDF Auto-fill data SOAP saat TNoRM kehilangan focus (setelah diisi)
+                if(!TNoRM.getText().trim().equals("")) {
+                    ambilDataSOAP();
+                }
+            }
+        });
     }//GEN-LAST:event_formWindowOpened
 
     private void TNoRMActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TNoRMActionPerformed
@@ -4765,7 +4780,129 @@ public final class RMTriaseIGD extends javax.swing.JDialog {
         TNoRw.setText(norwt);
         TNoRM.setText(norm);
         TPasien.setText(namapasien);
-        TCari.setText(norwt);   
+        TCari.setText(norwt);
+        //MDF Auto-fill data SOAP dari pemeriksaan terbaru
+        ambilDataSOAP();
+    }
+    
+    //MDF Method untuk mengambil data SOAP terbaru dari pemeriksaan_ralan dan auto-fill ke form triase
+    //Mengambil data terbaru berdasarkan No. RM (no_rkm_medis) dari semua kunjungan pasien
+    private void ambilDataSOAP() {
+        if(!TNoRM.getText().trim().equals("")) {
+            try {
+                //MDF Query untuk mengambil data SOAP terbaru dari pemeriksaan_ralan
+                //Mengambil data terbaru berdasarkan No. RM (bukan no_rawat) dari semua kunjungan pasien
+                //JOIN dengan reg_periksa untuk mendapatkan no_rkm_medis
+                ps = koneksi.prepareStatement(
+                    "select pr.keluhan, pr.pemeriksaan, pr.penilaian, pr.rtl, pr.suhu_tubuh, pr.tensi, pr.nadi, pr.respirasi, pr.spo2 " +
+                    "from pemeriksaan_ralan pr " +
+                    "inner join reg_periksa rp on pr.no_rawat = rp.no_rawat " +
+                    "where rp.no_rkm_medis = ? " +
+                    "order by pr.tgl_perawatan desc, pr.jam_rawat desc " +
+                    "limit 1"
+                );
+                ps.setString(1, TNoRM.getText().trim());
+                rs = ps.executeQuery();
+                
+                if(rs.next()) {
+                    //MDF Mapping data ke Triase Primer
+                    String keluhan = rs.getString("keluhan") != null ? rs.getString("keluhan") : "";
+                    String pemeriksaan = rs.getString("pemeriksaan") != null ? rs.getString("pemeriksaan") : "";
+                    String penilaian = rs.getString("penilaian") != null ? rs.getString("penilaian") : "";
+                    String rtl = rs.getString("rtl") != null ? rs.getString("rtl") : "";
+                    String suhu = rs.getString("suhu_tubuh") != null ? rs.getString("suhu_tubuh") : "";
+                    String tensi = rs.getString("tensi") != null ? rs.getString("tensi") : "";
+                    String nadi = rs.getString("nadi") != null ? rs.getString("nadi") : "";
+                    String respirasi = rs.getString("respirasi") != null ? rs.getString("respirasi") : "";
+                    String spo2 = rs.getString("spo2") != null ? rs.getString("spo2") : "";
+                    
+                    //MDF Auto-fill ke Triase Primer
+                    //Selalu overwrite dengan data terbaru dari pemeriksaan (termasuk untuk IGD)
+                    if(!keluhan.trim().equals("")) {
+                        PrimerKeluhanUtama.setText(keluhan);
+                    }
+                    if(!suhu.trim().equals("")) {
+                        PrimerSuhu.setText(suhu);
+                    }
+                    if(!tensi.trim().equals("")) {
+                        PrimerTensi.setText(tensi);
+                    }
+                    if(!nadi.trim().equals("")) {
+                        PrimerNadi.setText(nadi);
+                    }
+                    if(!respirasi.trim().equals("")) {
+                        PrimerRespirasi.setText(respirasi);
+                    }
+                    if(!spo2.trim().equals("")) {
+                        PrimerSaturasi.setText(spo2);
+                    }
+                    
+                    //MDF Catatan dikosongkan, tidak auto-fill dari pemeriksaan dan penilaian
+                    //StringBuilder catatan = new StringBuilder();
+                    //if(!pemeriksaan.trim().equals("")) {
+                    //    catatan.append(pemeriksaan);
+                    //}
+                    //if(!penilaian.trim().equals("")) {
+                    //    if(catatan.length() > 0) {
+                    //        catatan.append("\n");
+                    //    }
+                    //    catatan.append(penilaian);
+                    //}
+                    //if(catatan.length() > 0) {
+                    //    PrimerCatatan.setText(catatan.toString());
+                    //}
+                    
+                    //MDF Plan dari rtl
+                    if(!rtl.trim().equals("")) {
+                        //MDF Jika rtl berisi "Ruang Resusitasi" atau "Ruang Kritis", set radio button
+                        if(rtl.toLowerCase().contains("resusitasi")) {
+                            PrimerResusitasi.setSelected(true);
+                        } else if(rtl.toLowerCase().contains("kritis")) {
+                            PrimerKritis.setSelected(true);
+                        }
+                    }
+                    
+                    //MDF Auto-fill ke Triase Sekunder (sama seperti primer)
+                    if(!keluhan.trim().equals("")) {
+                        SekunderAnamnesa.setText(keluhan);
+                    }
+                    if(!suhu.trim().equals("")) {
+                        SekunderSuhu.setText(suhu);
+                    }
+                    if(!tensi.trim().equals("")) {
+                        SekunderTensi.setText(tensi);
+                    }
+                    if(!nadi.trim().equals("")) {
+                        SekunderNadi.setText(nadi);
+                    }
+                    if(!respirasi.trim().equals("")) {
+                        SekunderRespirasi.setText(respirasi);
+                    }
+                    if(!spo2.trim().equals("")) {
+                        SekunderSaturasi.setText(spo2);
+                    }
+                    //MDF Catatan dikosongkan, tidak auto-fill dari pemeriksaan dan penilaian
+                    //if(catatan.length() > 0) {
+                    //    SekunderCatatan.setText(catatan.toString());
+                    //}
+                }
+            } catch (Exception e) {
+                //MDF Error handling dengan print stack trace untuk debugging
+                System.out.println("Notif ambilDataSOAP: " + e);
+                e.printStackTrace();
+            } finally {
+                try {
+                    if(rs != null) {
+                        rs.close();
+                    }
+                    if(ps != null) {
+                        ps.close();
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif: " + e);
+                }
+            }
+        }
     }
     
     public void tampilPemeriksaan() {        

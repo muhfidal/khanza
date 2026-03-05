@@ -8074,20 +8074,20 @@ private void BtnEditKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_B
         
         //MDF
         
-         String strTglKontrol = Sequel.cariIsi("select tgl_kontrol from mdf_detail_reg_periksa  where no_rawat=?",norwt);
-        Date date2;
-        try {
-            date2 = new SimpleDateFormat("yyyy-MM-dd").parse(strTglKontrol);
-        
-            if(!strTglKontrol.contentEquals("")){
-                 TglKontrol.setDate(date2);
-            }
-        } catch (ParseException ex) {
-            Logger.getLogger(DlgRawatJalan.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        
-        changeListener();
-        
+//         String strTglKontrol = Sequel.cariIsi("select tgl_kontrol from mdf_detail_reg_periksa  where no_rawat=?",norwt);
+//        Date date2;
+//        try {
+//            date2 = new SimpleDateFormat("yyyy-MM-dd").parse(strTglKontrol);
+//        
+//            if(!strTglKontrol.contentEquals("")){
+//                 TglKontrol.setDate(date2);
+//            }
+//        } catch (ParseException ex) {
+//            Logger.getLogger(DlgRawatJalan.class.getName()).log(Level.SEVERE, null, ex);
+//        }
+//        
+//        changeListener();
+//        
         //END MDF
         
         

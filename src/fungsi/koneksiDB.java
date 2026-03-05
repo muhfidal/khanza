@@ -138,6 +138,16 @@ prop.loadFromXML(new FileInputStream("setting/database.xml"));
         }
         return var;
     }
+    //MDF CUSTOM WEB URL
+        public static String HOSTCUSTOMWEB(){
+        try{
+            prop.loadFromXML(new FileInputStream("setting/database.xml"));
+            var=EnkripsiAES.decrypt(prop.getProperty("HOSTCUSTOMWEB"));
+        }catch(Exception e){
+            var=""; 
+        }
+        return var;
+    }
     
     public static String USERHYBRIDWEB(){
         try{

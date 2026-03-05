@@ -156,7 +156,6 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
         
         TNoRw.setDocument(new batasInput((byte)17).getKata(TNoRw));
         AsalRuang.setDocument(new batasInput((byte)30).getKata(AsalRuang));
-        RuangSelanjutnya.setDocument(new batasInput((byte)30).getKata(RuangSelanjutnya));
         DiagnosaUtama.setDocument(new batasInput((int)50).getKata(DiagnosaUtama));
         DiagnosaSekunder.setDocument(new batasInput((int)100).getKata(DiagnosaSekunder));
         KeteranganIndikasiPindahRuang.setDocument(new batasInput((int)50).getKata(KeteranganIndikasiPindahRuang));
@@ -252,6 +251,7 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
         
         ChkAccor.setSelected(false);
         isPhoto();
+        AsalRuang.setText("UGD");
     }
 
 
@@ -297,7 +297,7 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
         jSeparator1 = new javax.swing.JSeparator();
         KeteranganPeralatan = new widget.TextBox();
         jLabel13 = new widget.Label();
-        RuangSelanjutnya = new widget.TextBox();
+        RuangSelanjutnya = new widget.ComboBox();
         jLabel14 = new widget.Label();
         jLabel15 = new widget.Label();
         PeralatanMenyertai = new widget.ComboBox();
@@ -709,7 +709,6 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
         FormInput.add(jLabel13);
         jLabel13.setBounds(91, 120, 10, 23);
 
-        RuangSelanjutnya.setHighlighter(null);
         RuangSelanjutnya.setName("RuangSelanjutnya"); // NOI18N
         RuangSelanjutnya.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
@@ -718,6 +717,7 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
         });
         FormInput.add(RuangSelanjutnya);
         RuangSelanjutnya.setBounds(468, 80, 150, 23);
+        loadRuangSelanjutnya();
 
         jLabel14.setText("Metode Pemindahan :");
         jLabel14.setName("jLabel14"); // NOI18N
@@ -1519,7 +1519,7 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
             Valid.textKosong(BtnMenerima,"Petugas Yang Menerima");
         }else if(AsalRuang.getText().trim().equals("")){
             Valid.textKosong(AsalRuang,"Asal Ruang");
-        }else if(RuangSelanjutnya.getText().trim().equals("")){
+        }else if(RuangSelanjutnya.getSelectedItem()==null || RuangSelanjutnya.getSelectedItem().toString().trim().equals("")){
             Valid.textKosong(RuangSelanjutnya,"Ruang Selanjutnya");
         }else if(DiagnosaUtama.getText().trim().equals("")){
             Valid.textKosong(DiagnosaUtama,"Diagnosa Utama");
@@ -1614,7 +1614,7 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
             Valid.textKosong(BtnMenerima,"Petugas Yang Menerima");
         }else if(AsalRuang.getText().trim().equals("")){
             Valid.textKosong(AsalRuang,"Asal Ruang");
-        }else if(RuangSelanjutnya.getText().trim().equals("")){
+        }else if(RuangSelanjutnya.getSelectedItem()==null || RuangSelanjutnya.getSelectedItem().toString().trim().equals("")){
             Valid.textKosong(RuangSelanjutnya,"Ruang Selanjutnya");
         }else if(DiagnosaUtama.getText().trim().equals("")){
             Valid.textKosong(DiagnosaUtama,"Diagnosa Utama");
@@ -2217,7 +2217,7 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
     private widget.TextArea ProsedurDilakukan;
     private widget.TextBox RRSebelumTransfer;
     private widget.TextBox RRSetelahTransfer;
-    private widget.TextBox RuangSelanjutnya;
+    private widget.ComboBox RuangSelanjutnya;
     private widget.ScrollPane Scroll;
     private widget.ScrollPane Scroll5;
     private widget.TextBox SuhuSebelumTransfer;
@@ -2400,20 +2400,35 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
         LCount.setText(""+tabMode.getRowCount());
     }
 
+    private void loadRuangSelanjutnya() {
+        try {
+            RuangSelanjutnya.removeAllItems();
+            ps = koneksi.prepareStatement("SELECT nm_bangsal FROM bangsal ORDER BY nm_bangsal");
+            rs = ps.executeQuery();
+            while(rs.next()) {
+                RuangSelanjutnya.addItem(rs.getString("nm_bangsal"));
+            }
+            rs.close();
+            ps.close();
+        } catch (Exception e) {
+            System.out.println("Notifikasi loadRuangSelanjutnya: " + e);
+        }
+    }
+    
     public void emptTeks() {
         TanggalMasuk.setDate(new Date());
         TanggalPindah.setDate(new Date());
         IndikasiPindah.setSelectedIndex(0);
         KeteranganIndikasiPindahRuang.setText("");
-        AsalRuang.setText("");
-        RuangSelanjutnya.setText("");
+        AsalRuang.setText("UGD");
+        RuangSelanjutnya.setSelectedIndex(0);
         MetodePemindahan.setSelectedIndex(0);
         DiagnosaUtama.setText("");
         DiagnosaSekunder.setText("");
         ProsedurDilakukan.setText("");
         ObatYangDiberikan.setText("");
         PemeriksaanPenunjang.setText("");
-        PeralatanMenyertai.setSelectedIndex(0);
+        PeralatanMenyertai.setSelectedIndex(1); //Default: Infus
         KeteranganPeralatan.setText("");
         MenyetujuiPemindahan.setSelectedIndex(0);
         NamaMenyetujui.setText("");
@@ -2443,8 +2458,8 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
             Jk.setText(tbObat.getValueAt(tbObat.getSelectedRow(),4).toString()); 
             IndikasiPindah.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),7).toString()); 
             KeteranganIndikasiPindahRuang.setText(tbObat.getValueAt(tbObat.getSelectedRow(),8).toString());
-            AsalRuang.setText(tbObat.getValueAt(tbObat.getSelectedRow(),9).toString());
-            RuangSelanjutnya.setText(tbObat.getValueAt(tbObat.getSelectedRow(),10).toString()); 
+            AsalRuang.setText("UGD");
+            RuangSelanjutnya.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),10).toString()); 
             MetodePemindahan.setSelectedItem(tbObat.getValueAt(tbObat.getSelectedRow(),11).toString()); 
             DiagnosaUtama.setText(tbObat.getValueAt(tbObat.getSelectedRow(),12).toString()); 
             DiagnosaSekunder.setText(tbObat.getValueAt(tbObat.getSelectedRow(),13).toString()); 
@@ -2475,6 +2490,8 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
             
             Valid.SetTgl2(TanggalMasuk,tbObat.getValueAt(tbObat.getSelectedRow(),5).toString());
             Valid.SetTgl2(TanggalPindah,tbObat.getValueAt(tbObat.getSelectedRow(),6).toString());
+            
+            ambilDataSOAP();
         }
     }
 
@@ -2493,6 +2510,11 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
                     TPasien.setText(rs.getString("nm_pasien"));
                     Jk.setText(rs.getString("jk"));
                     TglLahir.setText(rs.getString("tgl_lahir"));
+                    //Auto-fill Asal Ruang dengan UGD
+                    if(AsalRuang.getText().trim().equals("")){
+                        AsalRuang.setText("UGD");
+                    }
+                    ambilDataSOAP();
                 }
             } catch (Exception e) {
                 System.out.println("Notif : "+e);
@@ -2508,12 +2530,105 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
             System.out.println("Notif : "+e);
         }
     }
+    
+    private void ambilDataSOAP() {
+        if(!TNoRM.getText().trim().equals("")) {
+            try {
+                ps = koneksi.prepareStatement(
+                    "select pr.keluhan, pr.tensi, pr.nadi, pr.respirasi, pr.suhu_tubuh, pr.kesadaran " +
+                    "from pemeriksaan_ralan pr " +
+                    "inner join reg_periksa rp on pr.no_rawat = rp.no_rawat " +
+                    "where rp.no_rkm_medis = ? " +
+                    "order by pr.tgl_perawatan desc, pr.jam_rawat desc " +
+                    "limit 1"
+                );
+                ps.setString(1, TNoRM.getText().trim());
+                rs = ps.executeQuery();
+                
+                if(rs.next()) {
+                    String keluhan = rs.getString("keluhan") != null ? rs.getString("keluhan") : "";
+                    String tensi = rs.getString("tensi") != null ? rs.getString("tensi") : "";
+                    String nadi = rs.getString("nadi") != null ? rs.getString("nadi") : "";
+                    String respirasi = rs.getString("respirasi") != null ? rs.getString("respirasi") : "";
+                    String suhu = rs.getString("suhu_tubuh") != null ? rs.getString("suhu_tubuh") : "";
+                    String kesadaran = rs.getString("kesadaran") != null ? rs.getString("kesadaran") : "";
+                    
+                    if(!keluhan.trim().equals("")) {
+                        KeluhanUtamaSebelumTransfer.setText(keluhan);
+                    }
+                    if(!tensi.trim().equals("")) {
+                        TDSebelumTransfer.setText(tensi);
+                    }
+                    if(!nadi.trim().equals("")) {
+                        NadiSebelumTransfer.setText(nadi);
+                    }
+                    if(!respirasi.trim().equals("")) {
+                        RRSebelumTransfer.setText(respirasi);
+                    }
+                    if(!suhu.trim().equals("")) {
+                        SuhuSebelumTransfer.setText(suhu);
+                    }
+                    if(!kesadaran.trim().equals("")) {
+                        if(kesadaran.toLowerCase().contains("compos") || kesadaran.toLowerCase().contains("mentis")) {
+                            KeadaanUmumSebelumTransfer.setSelectedItem("Compos Mentis");
+                        } else if(kesadaran.toLowerCase().contains("gelisah")) {
+                            KeadaanUmumSebelumTransfer.setSelectedItem("Gelisah");
+                        } else if(kesadaran.toLowerCase().contains("delirium")) {
+                            KeadaanUmumSebelumTransfer.setSelectedItem("Delirium");
+                        } else if(kesadaran.toLowerCase().contains("koma") || kesadaran.toLowerCase().contains("coma")) {
+                            KeadaanUmumSebelumTransfer.setSelectedItem("Koma");
+                        }
+                    }
+                    
+                    if(!keluhan.trim().equals("")) {
+                        KeluhanUtamaSetelahTransfer.setText(keluhan);
+                    }
+                    if(!tensi.trim().equals("")) {
+                        TDSetelahTransfer.setText(tensi);
+                    }
+                    if(!nadi.trim().equals("")) {
+                        NadiSetelahTransfer.setText(nadi);
+                    }
+                    if(!respirasi.trim().equals("")) {
+                        RRSetelahTransfer.setText(respirasi);
+                    }
+                    if(!suhu.trim().equals("")) {
+                        SuhuSetelahTransfer.setText(suhu);
+                    }
+                    if(!kesadaran.trim().equals("")) {
+                        if(kesadaran.toLowerCase().contains("compos") || kesadaran.toLowerCase().contains("mentis")) {
+                            KeadaanUmumSetelahTransfer.setSelectedItem("Compos Mentis");
+                        } else if(kesadaran.toLowerCase().contains("gelisah")) {
+                            KeadaanUmumSetelahTransfer.setSelectedItem("Gelisah");
+                        } else if(kesadaran.toLowerCase().contains("delirium")) {
+                            KeadaanUmumSetelahTransfer.setSelectedItem("Delirium");
+                        } else if(kesadaran.toLowerCase().contains("koma") || kesadaran.toLowerCase().contains("coma")) {
+                            KeadaanUmumSetelahTransfer.setSelectedItem("Koma");
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Notif ambilDataSOAP: " + e);
+            } finally {
+                try {
+                    if(rs != null) {
+                        rs.close();
+                    }
+                    if(ps != null) {
+                        ps.close();
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif: " + e);
+                }
+            }
+        }
+    }
  
     public void setNoRm(String norwt,Date tgl2) {
         TNoRw.setText(norwt);
         TCari.setText(norwt);
         DTPCari2.setDate(tgl2);    
-        isRawat(); 
+        isRawat();
     }
     
     public void isCek(){
@@ -2548,7 +2663,7 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
                 "nip_menyerahkan=?,nip_menerima=?",34,new String[]{
                 TNoRw.getText(),Valid.SetTgl(TanggalMasuk.getSelectedItem()+"")+" "+TanggalMasuk.getSelectedItem().toString().substring(11,19),
                 Valid.SetTgl(TanggalPindah.getSelectedItem()+"")+" "+TanggalPindah.getSelectedItem().toString().substring(11,19),AsalRuang.getText(), 
-                RuangSelanjutnya.getText(),DiagnosaUtama.getText(),DiagnosaSekunder.getText(),IndikasiPindah.getSelectedItem().toString(),KeteranganIndikasiPindahRuang.getText(), 
+                RuangSelanjutnya.getSelectedItem().toString(),DiagnosaUtama.getText(),DiagnosaSekunder.getText(),IndikasiPindah.getSelectedItem().toString(),KeteranganIndikasiPindahRuang.getText(), 
                 ProsedurDilakukan.getText(),ObatYangDiberikan.getText(),MetodePemindahan.getSelectedItem().toString(),PeralatanMenyertai.getSelectedItem().toString(),
                 KeteranganPeralatan.getText(),PemeriksaanPenunjang.getText(),MenyetujuiPemindahan.getSelectedItem().toString(),NamaMenyetujui.getText(),
                 HubunganMenyetujui.getSelectedItem().toString(),KeluhanUtamaSebelumTransfer.getText(),KeadaanUmumSebelumTransfer.getSelectedItem().toString(),
@@ -2567,7 +2682,7 @@ public final class RMTransferPasienAntarRuang extends javax.swing.JDialog {
         if(Sequel.menyimpantf("transfer_pasien_antar_ruang","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?","No.Rawat & Tanggal Masuk",32,new String[]{
                 TNoRw.getText(),Valid.SetTgl(TanggalMasuk.getSelectedItem()+"")+" "+TanggalMasuk.getSelectedItem().toString().substring(11,19),
                 Valid.SetTgl(TanggalPindah.getSelectedItem()+"")+" "+TanggalPindah.getSelectedItem().toString().substring(11,19),AsalRuang.getText(), 
-                RuangSelanjutnya.getText(),DiagnosaUtama.getText(),DiagnosaSekunder.getText(),IndikasiPindah.getSelectedItem().toString(),KeteranganIndikasiPindahRuang.getText(), 
+                RuangSelanjutnya.getSelectedItem().toString(),DiagnosaUtama.getText(),DiagnosaSekunder.getText(),IndikasiPindah.getSelectedItem().toString(),KeteranganIndikasiPindahRuang.getText(), 
                 ProsedurDilakukan.getText(),ObatYangDiberikan.getText(),MetodePemindahan.getSelectedItem().toString(),PeralatanMenyertai.getSelectedItem().toString(),
                 KeteranganPeralatan.getText(),PemeriksaanPenunjang.getText(),MenyetujuiPemindahan.getSelectedItem().toString(),NamaMenyetujui.getText(),
                 HubunganMenyetujui.getSelectedItem().toString(),KeluhanUtamaSebelumTransfer.getText(),KeadaanUmumSebelumTransfer.getSelectedItem().toString(),

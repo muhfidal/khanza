@@ -6910,13 +6910,17 @@ private void MnLaporanRekapKunjunganBulananPoliActionPerformed(java.awt.event.Ac
             if(Sequel.cariInteger("select count(kamar_inap.no_rawat) from kamar_inap where kamar_inap.no_rawat=?",TNoRw.getText())>0){
                 JOptionPane.showMessageDialog(null,"Maaf, Pasien sudah masuk Kamar Inap. Gunakan billing Ranap..!!!");
             }else {
-                SuratKontrol form=new SuratKontrol(null,false);
-                form.isCek();
-                form.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
-                form.setLocationRelativeTo(internalFrame1);      
-                form.emptTeks();      
-                form.setNoRm(TNoRM.getText(),TPasien.getText()); 
-                form.setVisible(true);
+                
+                //mdf surat kontrol
+                          Valid.panggilUrlMozila(TNoRw.getText());
+
+//                SuratKontrol form=new SuratKontrol(null,false);
+//                form.isCek();
+//                form.setSize(internalFrame1.getWidth()-20,internalFrame1.getHeight()-20);
+//                form.setLocationRelativeTo(internalFrame1);      
+//                form.emptTeks();      
+//                form.setNoRm(TNoRM.getText(),TPasien.getText()); 
+//                form.setVisible(true);
             }                
         }
     }//GEN-LAST:event_SuratKontrolActionPerformed

@@ -98,6 +98,23 @@ public class DlgPasien extends javax.swing.JDialog {
             p_alamatpj=0,p_kelurahanpj=0,p_kecamatanpj=0,p_kabupatenpj=0,
             p_propinsi=0,p_propinsipj=0;
     private double x=0,i=0;
+    
+    //MDF_DROPDOWN_PEKERJAAN - Fungsi helper untuk set pekerjaan yang aman sesuai standar
+    private void setPekerjaanSafely(String pekerjaan) {
+        String[] opsiPekerjaan = { "-", "IRT", "PELAJAR", "KARYAWAN PT", "KESEHATAN", "PERANGKAT DESA", "WIRAUSAHA", "LANSIA", "BURUH", "PNS", "PENSIUNAN", "BELUM BEKERJA" };
+        boolean found = false;
+        for (String opsi : opsiPekerjaan) {
+            if (opsi.equalsIgnoreCase(pekerjaan)) {
+                CmbPekerjaan.setSelectedItem(opsi);
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            // Jika tidak ditemukan, set ke "-" atau opsi yang paling mendekati
+            CmbPekerjaan.setSelectedItem("-");
+        }
+    }
     private String kdkel="",kdkec="",kdkab="",kdprop="",klg="SAUDARA",pengurutan="",asalform="",bulan="",tahun="",awalantahun="",awalanbulan="",posisitahun="",
             no_ktp="",tmp_lahir="",nm_ibu="",alamat="",pekerjaan="",no_tlp="",
             umur="",namakeluarga="",no_peserta="",kelurahan="",kecamatan="",
@@ -465,7 +482,8 @@ public class DlgPasien extends javax.swing.JDialog {
         TTmp.setDocument(new batasInput((byte)15).getKata(TTmp));
         Alamat.setDocument(new batasInput((int)200).getFilter(Alamat));
         AlamatPj.setDocument(new batasInput((int)100).getFilter(AlamatPj));
-        Pekerjaan.setDocument(new batasInput((byte)15).getKata(Pekerjaan));
+        //MDF_DROPDOWN_PEKERJAAN - Inisialisasi ComboBox pekerjaan dengan opsi-opsi sesuai standar
+        CmbPekerjaan.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "-", "IRT", "PELAJAR", "KARYAWAN PT", "KESEHATAN", "PERANGKAT DESA", "WIRAUSAHA", "LANSIA", "BURUH", "PNS", "PENSIUNAN", "BELUM BEKERJA" }));
         PekerjaanPj.setDocument(new batasInput((byte)15).getKata(PekerjaanPj));
         TUmurTh.setDocument(new batasInput((byte)5).getOnlyAngka(TUmurTh));
         Saudara.setDocument(new batasInput((byte)50).getKata(Saudara));
@@ -1703,7 +1721,8 @@ public class DlgPasien extends javax.swing.JDialog {
         CmbStts = new widget.ComboBox();
         jLabel20 = new widget.Label();
         jLabel21 = new widget.Label();
-        Pekerjaan = new widget.TextBox();
+        //MDF_DROPDOWN_PEKERJAAN - Mengubah inisialisasi TextBox menjadi ComboBox
+        CmbPekerjaan = new widget.ComboBox();
         jLabel12 = new widget.Label();
         Alamat = new widget.TextBox();
         TTlp = new widget.TextBox();
@@ -3440,14 +3459,15 @@ public class DlgPasien extends javax.swing.JDialog {
         FormInput.add(jLabel21);
         jLabel21.setBounds(402, 102, 90, 23);
 
-        Pekerjaan.setName("Pekerjaan"); // NOI18N
-        Pekerjaan.addKeyListener(new java.awt.event.KeyAdapter() {
+        //MDF_DROPDOWN_PEKERJAAN - Konfigurasi ComboBox pekerjaan
+        CmbPekerjaan.setName("CmbPekerjaan"); // NOI18N
+        CmbPekerjaan.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyPressed(java.awt.event.KeyEvent evt) {
-                PekerjaanKeyPressed(evt);
+                CmbPekerjaanKeyPressed(evt);
             }
         });
-        FormInput.add(Pekerjaan);
-        Pekerjaan.setBounds(496, 132, 150, 23);
+        FormInput.add(CmbPekerjaan);
+        CmbPekerjaan.setBounds(496, 132, 150, 23);
 
         jLabel12.setText("Pekerjaan :");
         jLabel12.setName("jLabel12"); // NOI18N
@@ -4714,8 +4734,9 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
             Valid.textKosong(NmIbu,"Nama Ibu minimal "+p_nm_ibu+" karakter dan ");            
         }else if(alamat.equals("Yes")&&(Alamat.getText().trim().length()<p_alamat)){
             Valid.textKosong(Alamat,"Alamat Pasien minimal "+p_alamat+" karakter dan ");            
-        }else if(pekerjaan.equals("Yes")&&(Pekerjaan.getText().trim().length()<p_pekerjaan)){
-            Valid.textKosong(Pekerjaan,"Pekerjaan Pasien minimal "+p_pekerjaan+" karakter dan ");            
+        //MDF_DROPDOWN_PEKERJAAN - Validasi pekerjaan untuk ComboBox
+        }else if(pekerjaan.equals("Yes")&&(CmbPekerjaan.getSelectedItem().toString().trim().length()<p_pekerjaan)){
+            Valid.textKosong(CmbPekerjaan,"Pekerjaan Pasien minimal "+p_pekerjaan+" karakter dan ");            
         }else if(no_tlp.equals("Yes")&&(TTlp.getText().trim().length()<p_no_tlp)){
             Valid.textKosong(TTlp,"Telp Pasien minimal "+p_no_tlp+" karakter dan ");            
         }else if(umur.equals("Yes")&&(TUmurTh.getText().trim().length()<p_umur)){
@@ -4827,7 +4848,7 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
             if(Sequel.menyimpantf2("pasien","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?","No.Rekam Medis Pasien",36,new String[]{
                     TNo.getText(),TNm.getText(),TKtp.getText(),CmbJk.getSelectedItem().toString().substring(0,1),TTmp.getText(),
                     Valid.SetTgl(DTPLahir.getSelectedItem()+""),NmIbu.getText(),
-                    Alamat.getText().replaceAll("ALAMAT",""),CMbGd.getSelectedItem().toString(),Pekerjaan.getText(),CmbStts.getSelectedItem().toString(),cmbAgama.getSelectedItem().toString(),
+                    Alamat.getText().replaceAll("ALAMAT",""),CMbGd.getSelectedItem().toString(),CmbPekerjaan.getSelectedItem().toString(),CmbStts.getSelectedItem().toString(),cmbAgama.getSelectedItem().toString(),
                     DTPDaftar.getSelectedItem().toString().substring(6,10)+"-"+DTPDaftar.getSelectedItem().toString().substring(3,5)+"-"+DTPDaftar.getSelectedItem().toString().substring(0,2),
                     TTlp.getText(),TUmurTh.getText()+" Th "+TUmurBl.getText()+" Bl "+TUmurHr.getText()+" Hr",CMbPnd.getSelectedItem().toString(),klg,Saudara.getText(),Kdpnj.getText(),TNoPeserta.getText(),
                     kdkel,kdkec,kdkab,PekerjaanPj.getText(),AlamatPj.getText(),KelurahanPj.getText(),KecamatanPj.getText(),KabupatenPj.getText(),kdperusahaan.getText(),
@@ -4858,7 +4879,7 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
                 if(Sequel.menyimpantf2("pasien","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?","No.Rekam Medis Pasien",36,new String[]{
                         TNo.getText(),TNm.getText(),TKtp.getText(),CmbJk.getSelectedItem().toString().substring(0,1),TTmp.getText(),
                         Valid.SetTgl(DTPLahir.getSelectedItem()+""),NmIbu.getText(),
-                        Alamat.getText().replaceAll("ALAMAT",""),CMbGd.getSelectedItem().toString(),Pekerjaan.getText(),CmbStts.getSelectedItem().toString(),cmbAgama.getSelectedItem().toString(),
+                        Alamat.getText().replaceAll("ALAMAT",""),CMbGd.getSelectedItem().toString(),CmbPekerjaan.getSelectedItem().toString(),CmbStts.getSelectedItem().toString(),cmbAgama.getSelectedItem().toString(),
                         DTPDaftar.getSelectedItem().toString().substring(6,10)+"-"+DTPDaftar.getSelectedItem().toString().substring(3,5)+"-"+DTPDaftar.getSelectedItem().toString().substring(0,2),
                         TTlp.getText(),TUmurTh.getText()+" Th "+TUmurBl.getText()+" Bl "+TUmurHr.getText()+" Hr",CMbPnd.getSelectedItem().toString(),klg,Saudara.getText(),Kdpnj.getText(),TNoPeserta.getText(),
                         kdkel,kdkec,kdkab,PekerjaanPj.getText(),AlamatPj.getText(),KelurahanPj.getText(),KecamatanPj.getText(),KabupatenPj.getText(),kdperusahaan.getText(),
@@ -4889,7 +4910,7 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
                     if(Sequel.menyimpantf2("pasien","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?","No.Rekam Medis Pasien",36,new String[]{
                             TNo.getText(),TNm.getText(),TKtp.getText(),CmbJk.getSelectedItem().toString().substring(0,1),TTmp.getText(),
                             Valid.SetTgl(DTPLahir.getSelectedItem()+""),NmIbu.getText(),
-                            Alamat.getText().replaceAll("ALAMAT",""),CMbGd.getSelectedItem().toString(),Pekerjaan.getText(),CmbStts.getSelectedItem().toString(),cmbAgama.getSelectedItem().toString(),
+                            Alamat.getText().replaceAll("ALAMAT",""),CMbGd.getSelectedItem().toString(),CmbPekerjaan.getSelectedItem().toString(),CmbStts.getSelectedItem().toString(),cmbAgama.getSelectedItem().toString(),
                             DTPDaftar.getSelectedItem().toString().substring(6,10)+"-"+DTPDaftar.getSelectedItem().toString().substring(3,5)+"-"+DTPDaftar.getSelectedItem().toString().substring(0,2),
                             TTlp.getText(),TUmurTh.getText()+" Th "+TUmurBl.getText()+" Bl "+TUmurHr.getText()+" Hr",CMbPnd.getSelectedItem().toString(),klg,Saudara.getText(),Kdpnj.getText(),TNoPeserta.getText(),
                             kdkel,kdkec,kdkab,PekerjaanPj.getText(),AlamatPj.getText(),KelurahanPj.getText(),KecamatanPj.getText(),KabupatenPj.getText(),kdperusahaan.getText(),
@@ -4920,7 +4941,7 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
                         if(Sequel.menyimpantf2("pasien","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?","No.Rekam Medis Pasien",36,new String[]{
                                 TNo.getText(),TNm.getText(),TKtp.getText(),CmbJk.getSelectedItem().toString().substring(0,1),TTmp.getText(),
                                 Valid.SetTgl(DTPLahir.getSelectedItem()+""),NmIbu.getText(),
-                                Alamat.getText().replaceAll("ALAMAT",""),CMbGd.getSelectedItem().toString(),Pekerjaan.getText(),CmbStts.getSelectedItem().toString(),cmbAgama.getSelectedItem().toString(),
+                                Alamat.getText().replaceAll("ALAMAT",""),CMbGd.getSelectedItem().toString(),CmbPekerjaan.getSelectedItem().toString(),CmbStts.getSelectedItem().toString(),cmbAgama.getSelectedItem().toString(),
                                 DTPDaftar.getSelectedItem().toString().substring(6,10)+"-"+DTPDaftar.getSelectedItem().toString().substring(3,5)+"-"+DTPDaftar.getSelectedItem().toString().substring(0,2),
                                 TTlp.getText(),TUmurTh.getText()+" Th "+TUmurBl.getText()+" Bl "+TUmurHr.getText()+" Hr",CMbPnd.getSelectedItem().toString(),klg,Saudara.getText(),Kdpnj.getText(),TNoPeserta.getText(),
                                 kdkel,kdkec,kdkab,PekerjaanPj.getText(),AlamatPj.getText(),KelurahanPj.getText(),KecamatanPj.getText(),KabupatenPj.getText(),kdperusahaan.getText(),
@@ -4951,7 +4972,7 @@ private void BtnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIR
                             if(Sequel.menyimpantf("pasien","?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?","No.Rekam Medis Pasien",36,new String[]{
                                     TNo.getText(),TNm.getText(),TKtp.getText(),CmbJk.getSelectedItem().toString().substring(0,1),TTmp.getText(),
                                     Valid.SetTgl(DTPLahir.getSelectedItem()+""),NmIbu.getText(),
-                                    Alamat.getText().replaceAll("ALAMAT",""),CMbGd.getSelectedItem().toString(),Pekerjaan.getText(),CmbStts.getSelectedItem().toString(),cmbAgama.getSelectedItem().toString(),
+                                    Alamat.getText().replaceAll("ALAMAT",""),CMbGd.getSelectedItem().toString(),CmbPekerjaan.getSelectedItem().toString(),CmbStts.getSelectedItem().toString(),cmbAgama.getSelectedItem().toString(),
                                     DTPDaftar.getSelectedItem().toString().substring(6,10)+"-"+DTPDaftar.getSelectedItem().toString().substring(3,5)+"-"+DTPDaftar.getSelectedItem().toString().substring(0,2),
                                     TTlp.getText(),TUmurTh.getText()+" Th "+TUmurBl.getText()+" Bl "+TUmurHr.getText()+" Hr",CMbPnd.getSelectedItem().toString(),klg,Saudara.getText(),Kdpnj.getText(),TNoPeserta.getText(),
                                     kdkel,kdkec,kdkab,PekerjaanPj.getText(),AlamatPj.getText(),KelurahanPj.getText(),KecamatanPj.getText(),KabupatenPj.getText(),kdperusahaan.getText(),
@@ -5074,8 +5095,9 @@ private void BtnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
             Valid.textKosong(NmIbu,"Nama Ibu minimal "+p_nm_ibu+" karakter dan ");            
         }else if(alamat.equals("Yes")&&(Alamat.getText().trim().length()<p_alamat)){
             Valid.textKosong(Alamat,"Alamat Pasien minimal "+p_alamat+" karakter dan ");            
-        }else if(pekerjaan.equals("Yes")&&(Pekerjaan.getText().trim().length()<p_pekerjaan)){
-            Valid.textKosong(Pekerjaan,"Pekerjaan Pasien minimal "+p_pekerjaan+" karakter dan ");            
+        //MDF_DROPDOWN_PEKERJAAN - Validasi pekerjaan untuk ComboBox
+        }else if(pekerjaan.equals("Yes")&&(CmbPekerjaan.getSelectedItem().toString().trim().length()<p_pekerjaan)){
+            Valid.textKosong(CmbPekerjaan,"Pekerjaan Pasien minimal "+p_pekerjaan+" karakter dan ");            
         }else if(no_tlp.equals("Yes")&&(TTlp.getText().trim().length()<p_no_tlp)){
             Valid.textKosong(TTlp,"Telp Pasien minimal "+p_no_tlp+" karakter dan ");            
         }else if(umur.equals("Yes")&&(TUmurTh.getText().trim().length()<p_umur)){
@@ -5209,7 +5231,7 @@ private void BtnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                 "cacat_fisik=?,email=?,nip=?,kd_prop=?,propinsipj=?",37,
                 new String[]{TNo.getText(),TNm.getText(),TKtp.getText(),CmbJk.getSelectedItem().toString().substring(0,1),TTmp.getText(),
                     Valid.SetTgl(DTPLahir.getSelectedItem()+""),
-                    Alamat.getText(),CMbGd.getSelectedItem().toString(),Pekerjaan.getText(),CmbStts.getSelectedItem().toString(),cmbAgama.getSelectedItem().toString(),
+                    Alamat.getText(),CMbGd.getSelectedItem().toString(),CmbPekerjaan.getSelectedItem().toString(),CmbStts.getSelectedItem().toString(),cmbAgama.getSelectedItem().toString(),
                     DTPDaftar.getSelectedItem().toString().substring(6,10)+"-"+DTPDaftar.getSelectedItem().toString().substring(3,5)+"-"+DTPDaftar.getSelectedItem().toString().substring(0,2),
                     TTlp.getText(),TUmurTh.getText()+" Th "+TUmurBl.getText()+" Bl "+TUmurHr.getText()+" Hr",CMbPnd.getSelectedItem().toString(),klg,Saudara.getText(),Kdpnj.getText(),TNoPeserta.getText(),
                     
@@ -5251,7 +5273,7 @@ private void BtnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST
                     tbPasien.setValueAt(NmIbu.getText(),tbPasien.getSelectedRow(), 7);
                     tbPasien.setValueAt(Alamat.getText()+", "+Kelurahan.getText()+", "+Kecamatan.getText()+", "+Kabupaten.getText()+", "+Propinsi.getText(),tbPasien.getSelectedRow(), 8);
                     tbPasien.setValueAt(CMbGd.getSelectedItem().toString(),tbPasien.getSelectedRow(), 9);
-                    tbPasien.setValueAt(Pekerjaan.getText(),tbPasien.getSelectedRow(), 10);
+                    tbPasien.setValueAt(CmbPekerjaan.getSelectedItem().toString(),tbPasien.getSelectedRow(), 10);
                     tbPasien.setValueAt(CmbStts.getSelectedItem().toString(),tbPasien.getSelectedRow(), 11);
                     tbPasien.setValueAt(cmbAgama.getSelectedItem().toString(),tbPasien.getSelectedRow(), 12);
                     tbPasien.setValueAt(DTPDaftar.getSelectedItem().toString().substring(6,10)+"-"+DTPDaftar.getSelectedItem().toString().substring(3,5)+"-"+DTPDaftar.getSelectedItem().toString().substring(0,2),tbPasien.getSelectedRow(), 13);
@@ -5806,16 +5828,19 @@ private void CmbSttsKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_C
    Valid.pindah(evt,cmbAgama,Kdpnj);
 }//GEN-LAST:event_CmbSttsKeyPressed
 
-private void PekerjaanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_PekerjaanKeyPressed
+//MDF_DROPDOWN_PEKERJAAN - Method untuk deteksi TNI/POLRI dari dropdown pekerjaan
+private void CmbPekerjaanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_CmbPekerjaanKeyPressed
    if(evt.getKeyCode()==KeyEvent.VK_ENTER){
        if(tampilkantni.equals("Yes")){
-           if(Pekerjaan.getText().toLowerCase().contains("tni")){
+           //MDF_DROPDOWN_PEKERJAAN - Deteksi TNI dari dropdown pekerjaan (PNS bisa termasuk TNI)
+           if(CmbPekerjaan.getSelectedItem().toString().toLowerCase().contains("pns") && nmpnj.getText().toLowerCase().contains("tni")){
                chkTNI.setSelected(true);
            }
            if(nmpnj.getText().toLowerCase().contains("tni")){
                chkTNI.setSelected(true);
            }
-           if(Pekerjaan.getText().toLowerCase().contains("polri")){
+           //MDF_DROPDOWN_PEKERJAAN - Deteksi POLRI dari dropdown pekerjaan (PNS bisa termasuk POLRI)
+           if(CmbPekerjaan.getSelectedItem().toString().toLowerCase().contains("pns") && nmpnj.getText().toLowerCase().contains("polri")){
                chkPolri.setSelected(true);
            }
            if(nmpnj.getText().toLowerCase().contains("polri")){
@@ -5826,7 +5851,7 @@ private void PekerjaanKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event
    }else if(evt.getKeyCode()==KeyEvent.VK_PAGE_UP){
        TTlp.requestFocus();
    }
-}//GEN-LAST:event_PekerjaanKeyPressed
+}//GEN-LAST:event_CmbPekerjaanKeyPressed
 
 private void AlamatKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_AlamatKeyPressed
    if(evt.getKeyCode()==KeyEvent.VK_ENTER){
@@ -5846,7 +5871,8 @@ private void AlamatKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_Al
 }//GEN-LAST:event_AlamatKeyPressed
 
 private void TTlpKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TTlpKeyPressed
-   Valid.pindah(evt,EMail,Pekerjaan);
+   //MDF_DROPDOWN_PEKERJAAN - Navigasi ke ComboBox pekerjaan
+   Valid.pindah(evt,EMail,CmbPekerjaan);
 }//GEN-LAST:event_TTlpKeyPressed
 
 private void TNoKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TNoKeyPressed
@@ -5868,12 +5894,16 @@ private void TKtpKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TKtp
             }
             Alamat.requestFocus();
         }else if(evt.getKeyCode()==KeyEvent.VK_PAGE_UP){
-            Pekerjaan.requestFocus();
+            //MDF_DROPDOWN_PEKERJAAN - Focus ke ComboBox pekerjaan
+            CmbPekerjaan.requestFocus();
         }
 }//GEN-LAST:event_TKtpKeyPressed
 
 private void DTPDaftarKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_DTPDaftarKeyPressed
-   Valid.pindah2(evt,Pekerjaan,BtnSimpan);
+   //MDF_DROPDOWN_PEKERJAAN - Navigasi dari ComboBox pekerjaan ke tombol simpan
+   if(evt.getKeyCode()==KeyEvent.VK_ENTER){
+       BtnSimpan.requestFocus();
+   }
 }//GEN-LAST:event_DTPDaftarKeyPressed
 
 private void CMbPndKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_CMbPndKeyPressed
@@ -7153,7 +7183,8 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
             TNm.setText(cekViaBPJS.nama);
             CmbJk.setSelectedItem(cekViaBPJS.sex);
             TNoPeserta.setText(cekViaBPJS.noKartu);
-            Pekerjaan.setText(cekViaBPJS.jenisPesertaketerangan);
+            //MDF_DROPDOWN_PEKERJAAN - Set pekerjaan dari BPJS dengan validasi
+            setPekerjaanSafely(cekViaBPJS.jenisPesertaketerangan);
             TUmurTh.setText(cekViaBPJS.umurumurSekarang);
             Valid.SetTgl(DTPLahir,cekViaBPJS.tglLahir);
             this.setCursor(Cursor.getDefaultCursor());
@@ -7171,7 +7202,8 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
             TNm.setText(cekViaBPJSKartu.nama);
             CmbJk.setSelectedItem(cekViaBPJSKartu.sex);
             TKtp.setText(cekViaBPJSKartu.nik);
-            Pekerjaan.setText(cekViaBPJSKartu.jenisPesertaketerangan);
+            //MDF_DROPDOWN_PEKERJAAN - Set pekerjaan dari BPJS Kartu dengan validasi
+            setPekerjaanSafely(cekViaBPJSKartu.jenisPesertaketerangan);
             TUmurTh.setText(cekViaBPJSKartu.umurumurSekarang);
             Valid.SetTgl(DTPLahir,cekViaBPJSKartu.tglLahir);
             this.setCursor(Cursor.getDefaultCursor());
@@ -7755,7 +7787,8 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
             this.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
             DUKCAPILJakartaCekNik cekViaDukcapilJakarta=new DUKCAPILJakartaCekNik();
             cekViaDukcapilJakarta.tampil(TKtp.getText());
-            Pekerjaan.setText(cekViaDukcapilJakarta.DSC_JENIS_PKRJN);
+            //MDF_DROPDOWN_PEKERJAAN - Set pekerjaan dari DUKCAPIL Jakarta dengan validasi
+            setPekerjaanSafely(cekViaDukcapilJakarta.DSC_JENIS_PKRJN);
             TNm.setText(cekViaDukcapilJakarta.NAMA_LGKP);
             TTmp.setText(cekViaDukcapilJakarta.TMPT_LHR);
             Kecamatan.setText(cekViaDukcapilJakarta.NM_KEC);
@@ -7854,7 +7887,8 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
             PropinsiPj.setText(cekViaDukcapilAceh.PROP_NAME);
             Kecamatan.setText(cekViaDukcapilAceh.KEC_NAME);
             KecamatanPj.setText(cekViaDukcapilAceh.KEC_NAME);
-            Pekerjaan.setText(cekViaDukcapilAceh.JENIS_PKRJN);
+            //MDF_DROPDOWN_PEKERJAAN - Set pekerjaan dari DUKCAPIL Aceh dengan validasi
+            setPekerjaanSafely(cekViaDukcapilAceh.JENIS_PKRJN);
             Alamat.setText(cekViaDukcapilAceh.ALAMAT+" RT "+cekViaDukcapilAceh.NO_RT+" RW "+cekViaDukcapilAceh.NO_RW);
             AlamatPj.setText(cekViaDukcapilAceh.ALAMAT+" RT "+cekViaDukcapilAceh.NO_RT+" RW "+cekViaDukcapilAceh.NO_RW);
             TTmp.setText(cekViaDukcapilAceh.TMPT_LHR);
@@ -8885,7 +8919,8 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
     private widget.TextBox NoRmTujuan;
     private widget.PanelBiasa PanelAccor;
     private widget.TextArea PasswordPasien;
-    private widget.TextBox Pekerjaan;
+    //MDF_DROPDOWN_PEKERJAAN - Mengubah TextBox menjadi ComboBox untuk field pekerjaan
+    private widget.ComboBox CmbPekerjaan;
     private widget.TextBox PekerjaanPj;
     private widget.TextBox Propinsi;
     private widget.TextBox Propinsi2;
@@ -9744,7 +9779,7 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
         AlamatPj.setText("ALAMAT");
         TKtp.setText("");
         TNoPeserta.setText("");
-        Pekerjaan.setText("");
+        CmbPekerjaan.setSelectedItem("-");
         PekerjaanPj.setText("");
         TTlp.setText("");
         TUmurTh.setText("");
@@ -9827,7 +9862,8 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
 
                 TTmp.setText(tbPasien.getValueAt(tbPasien.getSelectedRow(),5).toString());
                 CMbGd.setSelectedItem(tbPasien.getValueAt(tbPasien.getSelectedRow(),9).toString());
-                Pekerjaan.setText(tbPasien.getValueAt(tbPasien.getSelectedRow(),10).toString());
+                //MDF_DROPDOWN_PEKERJAAN - Set pekerjaan dari tabel dengan validasi
+                setPekerjaanSafely(tbPasien.getValueAt(tbPasien.getSelectedRow(),10).toString());
                 CmbStts.setSelectedItem(tbPasien.getValueAt(tbPasien.getSelectedRow(),11).toString());
                 cmbAgama.setSelectedItem(tbPasien.getValueAt(tbPasien.getSelectedRow(),12).toString());
                 TTlp.setText(tbPasien.getValueAt(tbPasien.getSelectedRow(),14).toString());
@@ -9970,7 +10006,8 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
                 }
                             
                 CMbGd.setSelectedItem(tbPasien2.getValueAt(tbPasien2.getSelectedRow(),9).toString());
-                Pekerjaan.setText(tbPasien2.getValueAt(tbPasien2.getSelectedRow(),10).toString());
+                //MDF_DROPDOWN_PEKERJAAN - Set pekerjaan dari tabel 2 dengan validasi
+                setPekerjaanSafely(tbPasien2.getValueAt(tbPasien2.getSelectedRow(),10).toString());
                 CmbStts.setSelectedItem(tbPasien2.getValueAt(tbPasien2.getSelectedRow(),11).toString());
                 cmbAgama.setSelectedItem(tbPasien2.getValueAt(tbPasien2.getSelectedRow(),12).toString());
                 TTlp.setText(tbPasien2.getValueAt(tbPasien2.getSelectedRow(),14).toString());
@@ -10087,7 +10124,8 @@ private void KabupatenMouseMoved(java.awt.event.MouseEvent evt) {//GEN-FIRST:eve
                 }
                             
                 CMbGd.setSelectedItem(tbPasien3.getValueAt(tbPasien3.getSelectedRow(),9).toString());
-                Pekerjaan.setText(tbPasien3.getValueAt(tbPasien3.getSelectedRow(),10).toString());
+                //MDF_DROPDOWN_PEKERJAAN - Set pekerjaan dari tabel 3 dengan validasi
+                setPekerjaanSafely(tbPasien3.getValueAt(tbPasien3.getSelectedRow(),10).toString());
                 CmbStts.setSelectedItem(tbPasien3.getValueAt(tbPasien3.getSelectedRow(),11).toString());
                 cmbAgama.setSelectedItem(tbPasien3.getValueAt(tbPasien3.getSelectedRow(),12).toString());
                 TTlp.setText(tbPasien3.getValueAt(tbPasien3.getSelectedRow(),14).toString());

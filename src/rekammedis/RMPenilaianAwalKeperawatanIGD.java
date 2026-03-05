@@ -3359,6 +3359,22 @@ public final class RMPenilaianAwalKeperawatanIGD extends javax.swing.JDialog {
             }
         } catch (Exception e) {
         }
+        
+        //MDF Auto-fill Riwayat Penyakit Sekarang jika TNoRM sudah ada isinya
+        if(!TNoRM.getText().trim().equals("")) {
+            ambilDataSubjekPemeriksaan();
+        }
+        
+        //MDF Tambahkan FocusListener untuk TNoRM agar auto-fill saat field kehilangan focus
+        TNoRM.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                //MDF Auto-fill Riwayat Penyakit Sekarang saat TNoRM kehilangan focus (setelah diisi)
+                if(!TNoRM.getText().trim().equals("")) {
+                    ambilDataSubjekPemeriksaan();
+                }
+            }
+        });
     }//GEN-LAST:event_formWindowOpened
 
     private void ChkAccorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ChkAccorActionPerformed
@@ -4281,6 +4297,9 @@ public final class RMPenilaianAwalKeperawatanIGD extends javax.swing.JDialog {
             } catch (Exception e) {
                 System.out.println("Notif : "+e);
             }
+            
+            //MDF Auto-fill Riwayat Penyakit Sekarang dari data Subjek pemeriksaan terbaru (saat edit)
+            ambilDataSubjekPemeriksaan();
         }
     }
 
@@ -4311,6 +4330,9 @@ public final class RMPenilaianAwalKeperawatanIGD extends javax.swing.JDialog {
                     Pekerjaan.setText(rs.getString("pekerjaan"));
                     PendidikanPasien.setText(rs.getString("pnd"));
                     Pembayaran.setText("png_jawab");
+                    
+                    //MDF Auto-fill Riwayat Penyakit Sekarang dari data Subjek pemeriksaan terbaru
+                    ambilDataSubjekPemeriksaan();
                 }
             } catch (Exception e) {
                 System.out.println("Notif : "+e);
@@ -4324,6 +4346,52 @@ public final class RMPenilaianAwalKeperawatanIGD extends javax.swing.JDialog {
             }
         } catch (Exception e) {
             System.out.println("Notif : "+e);
+        }
+    }
+    
+    //MDF Method untuk mengambil data keluhan dari pemeriksaan_ralan dan auto-fill ke Riwayat Penyakit Sekarang
+    //Mengambil data terbaru berdasarkan No. RM (no_rkm_medis) dari semua kunjungan pasien
+    private void ambilDataSubjekPemeriksaan() {
+        if(!TNoRM.getText().trim().equals("")) {
+            try {
+                //MDF Query untuk mengambil data keluhan terbaru dari pemeriksaan_ralan
+                //Mengambil data terbaru berdasarkan No. RM (bukan no_rawat) dari semua kunjungan pasien
+                //JOIN dengan reg_periksa untuk mendapatkan no_rkm_medis
+                ps2 = koneksi.prepareStatement(
+                    "select pr.keluhan " +
+                    "from pemeriksaan_ralan pr " +
+                    "inner join reg_periksa rp on pr.no_rawat = rp.no_rawat " +
+                    "where rp.no_rkm_medis = ? " +
+                    "order by pr.tgl_perawatan desc, pr.jam_rawat desc " +
+                    "limit 1"
+                );
+                ps2.setString(1, TNoRM.getText().trim());
+                rs2 = ps2.executeQuery();
+                
+                if(rs2.next()) {
+                    String keluhan = rs2.getString("keluhan");
+                    //Auto-fill ke field Riwayat Penyakit Sekarang
+                    //Selalu overwrite dengan data terbaru dari pemeriksaan
+                    if(keluhan != null && !keluhan.trim().equals("")) {
+                        KeluhanUtama.setText(keluhan);
+                    }
+                }
+            } catch (Exception e) {
+                //MDF Error handling dengan print stack trace untuk debugging
+                System.out.println("Notif ambilDataSubjekPemeriksaan: " + e);
+                e.printStackTrace();
+            } finally {
+                try {
+                    if(rs2 != null) {
+                        rs2.close();
+                    }
+                    if(ps2 != null) {
+                        ps2.close();
+                    }
+                } catch (Exception e) {
+                    System.out.println("Notif: " + e);
+                }
+            }
         }
     }
     
